@@ -12,7 +12,7 @@ Terraform запускается с control node внутри homelab:
 - Terraform: `>= 1.14.0`
 - State: MinIO S3 backend — `terraform-state/homelab/terraform.tfstate`
 
-State хранится локально в MinIO на Pi5 (`pi5.homelab.local:9002`). Внешние сервисы не используются.
+State хранится локально в MinIO на Pi5 (`192.168.1.10:9002`, TLS с 27.07.2026 — см. ADR-010). Внешние сервисы не используются.
 
 ## Структура проекта
 
@@ -115,7 +115,7 @@ No changes. Your infrastructure matches the configuration.
 terraform apply
 ```
 
-## Текущее состояние
+## Журнал изменений
 
 На 2026-06-14 выполнено:
 

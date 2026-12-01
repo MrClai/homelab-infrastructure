@@ -51,7 +51,7 @@ VM в Proxmox описаны через Terraform, базовая автомат
 | Файл | Что внутри |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | Как связаны основные компоненты |
-| [docs/decisions.md](docs/decisions.md) | Почему выбраны эти решения (12 ADR) |
+| [docs/decisions.md](docs/decisions.md) | Почему выбраны эти решения (13 ADR) |
 | [docs/operations.md](docs/operations.md) | Что проверять при эксплуатации |
 | [docs/ops/k3s-upgrade.md](docs/ops/k3s-upgrade.md) | Апгрейд k3s-кластера 1.32 → 1.35 |
 | [docs/ops/woodpecker-upgrade.md](docs/ops/woodpecker-upgrade.md) | Мажорное обновление Woodpecker CI 2.8.3 → 3.18.1: миграция БД, права volume, инструкция для следующих обновлений |
@@ -84,8 +84,7 @@ VM в Proxmox описаны через Terraform, базовая автомат
 
 ## Открытые задачи
 
-- автоматизация offsite-копирования backup (сейчас копирование запускается вручную);
-- firewall zones.
+Единый список открытых задач ведётся в [docs/roadmap.md](docs/roadmap.md) (раздел Next) и здесь не дублируется.
 
 ## Ограничения
 

@@ -93,7 +93,7 @@
 
 **Последствия:**
 - ручные `kubectl apply` остались только для отладки, не для постоянных изменений;
-- test workload синхронизируется через ArgoCD, drift detection проверен;
+- тестовый workload синхронизировался через ArgoCD, drift detection проверен; позже заменён приложением land (см. [land-delivery.md](land-delivery.md));
 - ArgoCD проверен как часть общего состояния GitOps; отдельный operational debt по нему в текущей документации не фиксируется.
 
 ---
