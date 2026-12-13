@@ -4,6 +4,33 @@
 
 Этот документ описывает проверки текущего состояния. Для безопасного внесения изменений используется отдельный порядок [Infrastructure Change Validation](ops/infrastructure-change-validation.md).
 
+## Proxmox Cluster
+
+Что проверять:
+
+- статус кластера и кворума на обоих узлах (`pve` и `pve2`);
+- наличие голоса QDevice на Pi5;
+- работоспособность `corosync-qnetd` на Pi5;
+- доступность портов Corosync и QDevice между узлами.
+
+Примеры команд:
+
+```bash
+# На pve и pve2: ожидаем Expected votes: 3, Quorate: Yes, Flags: Quorate Qdevice
+pvecm status
+pvecm nodes
+
+# Сетевые проверки с узла Proxmox
+nc -zv 192.168.1.21 22        # SSH между узлами
+nc -zv 192.168.1.10 5403      # QDevice на Pi5
+
+# На Pi5
+systemctl status corosync-qnetd --no-pager
+ss -lnt | grep 5403
+```
+
+При плановом выключении Pi5 (QDevice) вместе с одним из узлов оставшийся узел потеряет кворум. На время такого обслуживания на оставшемся узле выполняется `pvecm expected 1`; после возврата узлов и QDevice corosync пересчитывает голоса автоматически.
+
 ## Kubernetes
 
 Что проверять:
@@ -84,7 +111,9 @@ ansible all -m ping
 ansible-playbook playbooks/healthcheck.yml
 ```
 
-Ожидаемый результат: все 6 хостов отвечают, uptime / disk / memory в норме.
+Ожидаемый результат: все управляемые хосты отвечают, uptime / disk / memory в норме.
+
+**Внимание с 13.12.2026:** bare-metal worker `k3-worker-2` (`192.168.1.21`) выведен из эксплуатации, а адрес `192.168.1.21` теперь принадлежит узлу Proxmox `pve2`. До обновления `inventories/homelab/hosts.ini` под новую VM `k3s-worker-02` (`192.168.1.22`) не запускать плейбуки по старой группе `k3s_workers` — Ansible попытается подключиться к гипервизору.
 
 ## Backup / Restore
 

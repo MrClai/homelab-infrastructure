@@ -117,8 +117,16 @@ ping: pong
 - `private_key_file` перенесён в правильную секцию `[defaults]` — раньше стоял в `[ssh_connection]` и молча игнорировался Ansible (см. `docs/ops/ansible-ssh-auth-incident.md`)
 - `host_key_checking = True` подтверждён в рабочем `ansible.cfg`
 
+## Изменение топологии (13.12.2026)
+
+Bare-metal worker `k3-worker-2` на Digma PRO #2 выведен из k3s, сама машина переустановлена под Proxmox VE и присоединена к кластеру `homelab` как узел `pve2` (`192.168.1.21`).
+
+**Важно:** запись `k3-worker-2 ansible_host=192.168.1.21` в `inventories/homelab/hosts.ini` устарела. Адрес `192.168.1.21` теперь занят гипервизором — до обновления inventory не запускать плейбуки по этой записи. Взамен планируется VM `k3s-worker-02` (`192.168.1.22`) на `pve2`, создаваемая через Terraform; для неё будет добавлен отдельный плейбук установки k3s-agent.
+
 ## Следующие шаги
 
 - [X] сделать первый read-only healthcheck playbook;
 - [X] создать отдельного пользователя `ansible` на managed nodes;
+- [ ] Обновить `inventories/homelab/hosts.ini` под `k3s-worker-02` (`192.168.1.22`) после создания VM через Terraform;
+- [ ] Написать плейбук установки k3s-agent (подключение к `https://192.168.1.10:6443`, передача node-token без записи в Git, установка `qemu-guest-agent`, настройка DNS/`systemd-resolved` для `registry.homelab.local`);
 - [ ] Расширить base Linux playbook — SSH hardening, firewall, nfs-common

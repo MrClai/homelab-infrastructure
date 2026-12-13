@@ -6,8 +6,9 @@ Terraform-конфигурация для управления виртуаль�
 
 Terraform запускается с control node внутри homelab:
 
-- VM: `101` (k3s-worker-01 используется как рабочая машина для Terraform)
-- Proxmox host: `192.168.1.20`
+- Terraform запускается с control node внутри homelab (на VM101, или с VM105 `ansible-control`)
+- Proxmox cluster `homelab`: узел `pve` (`192.168.1.20`) и узел `pve2` (`192.168.1.21`), Proxmox VE 9.3.1
+- Endpoint API: `https://192.168.1.20:8006/api2/json` — в кластере любой узел обслуживает общий API, отдельный endpoint для `pve2` не требуется
 - Провайдер: [bpg/proxmox](https://registry.terraform.io/providers/bpg/proxmox/latest) `~> 0.100.0`
 - Terraform: `>= 1.14.0`
 - State: MinIO S3 backend — `terraform-state/homelab/terraform.tfstate`
@@ -61,7 +62,16 @@ terraform {
 
 ### Провайдер
 
-`providers.tf` использует `insecure = false`. Самоподписанный сертификат Proxmox добавлен в доверенное хранилище на машине, с которой запускается Terraform. Отключение проверки TLS не используется.
+`providers.tf` использует `insecure = false`. Сертификат Proxmox добавлен в доверенное хранилище на машине, с которой запускается Terraform. Отключение проверки TLS не используется.
+
+**С 13.12.2026 (кластер):** при создании кластера `homelab` и присоединении `pve2` сертификаты узлов перевыпущены кластерным CA Proxmox (`/etc/pve/priv/ca.pem`). Если на control node сохранено доверие только к старому сертификату `pve`, нужно обновить доверенный корневой сертификат на кластерный CA — отключать проверку TLS через `insecure = true` не требуется.
+
+### Работа в двухузловом кластере
+
+- Переменная `node_name` по умолчанию равна `"pve"`. Все существующие VM (101–105) закреплены за `pve`; глобально менять `var.node_name` на `"pve2"` нельзя — Terraform попытается перенести или пересоздать их.
+- Новые VM на `pve2` описываются отдельными ресурсами с явным `node_name = "pve2"`.
+- Шаблоны (`9000`, `9200`) хранятся локально на `pve`. При локальных LVM-дисках Proxmox не клонирует шаблон напрямую на другой узел: перед `clone` на `pve2` нужна локальная копия шаблона на `pve2` либо создание диска VM из cloud image (`proxmox_virtual_environment_download_file` + `disk.file_id`).
+- Перед `apply` проверять `terraform plan`: добавление новой VM должно давать только `1 to add, 0 to change, 0 to destroy`.
 
 ### Автозапуск VM
 
